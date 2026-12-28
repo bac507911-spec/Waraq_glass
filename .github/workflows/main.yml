@@ -1,0 +1,24 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: waraq
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q waraq-liquid-v3.zip
+        working-directory: .
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: subosito/flutter-action@v2
+        with: {channel: stable, flutter-version: 3.38.x}
+      - run: flutter create --platforms=android --project-name waraq .
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waraq-apk
+          path: waraq/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
